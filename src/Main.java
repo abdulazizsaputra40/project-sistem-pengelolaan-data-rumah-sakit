@@ -3,6 +3,7 @@ import rumahsakit.model.Pasien;
 import rumahsakit.data.DataPasien;
 import rumahsakit.service.PasienService;
 import rumahsakit.service.SortingService;
+import rumahsakit.service.PengelolaanKamar;
 
 import java.util.Scanner;
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ public class Main {
 
         ArrayList<Pasien> dataPasien = DataPasien.buatDataAwal();
         PasienService pasienService = new PasienService(dataPasien);
+        PengelolaanKamar pengelolaanKamar = new PengelolaanKamar();
 
         int pilihan;
 
@@ -23,14 +25,14 @@ public class Main {
             System.out.println("2. Tampilkan Pasien");
             System.out.println("3. Sorting Nama (Insertion Sort)");
             System.out.println("4. Sorting Umur (Merge Sort)");
-            System.out.println("5. Keluar");
+            System.out.println("5. Pengelolaan Kamar (Greedy)");
+            System.out.println("6. Keluar");
             System.out.print("Pilih menu: ");
 
-            pilihan = input.nextInt();
-            input.nextLine();
+            String pilihanMenu = input.nextLine().trim();
 
-            switch (pilihan) {
-                case 1:
+            switch (pilihanMenu) {
+                case "1":
                     System.out.print("ID Pasien: ");
                     String id = input.nextLine();
 
@@ -38,8 +40,7 @@ public class Main {
                     String nama = input.nextLine();
 
                     System.out.print("Umur: ");
-                    int umur = input.nextInt();
-                    input.nextLine();
+                    int umur = Integer.parseInt(input.nextLine());
 
                     System.out.print("Jenis Kelamin (L/P): ");
                     String jk = input.nextLine();
@@ -51,8 +52,7 @@ public class Main {
                     String ruang = input.nextLine();
 
                     System.out.print("Biaya: ");
-                    double biaya = input.nextDouble();
-                    input.nextLine();
+                    double biaya = Double.parseDouble(input.nextLine());
 
                     Pasien pasien = new Pasien(
                             id, nama, umur, jk, penyakit, ruang, biaya
@@ -61,23 +61,27 @@ public class Main {
                     pasienService.tambahPasien(pasien);
                     break;
 
-                case 2:
+                case "2":
                     pasienService.tampilkanPasien();
                     break;
 
-                case 3:
+                case "3":
                     SortingService.insertionSort(dataPasien);
                     System.out.println("Data berhasil diurutkan berdasarkan nama.");
                     pasienService.tampilkanPasien();
                     break;
 
-                case 4:
+                case "4":
                     SortingService.mergeSort(dataPasien);
                     System.out.println("Data berhasil diurutkan berdasarkan umur.");
                     pasienService.tampilkanPasien();
                     break;
 
-                case 5:
+                case "5":
+                    pengelolaanKamar.menu(input);
+                    break;
+
+                case "6":
                     System.out.println("Program selesai. Terima kasih.");
                     break;
 
@@ -85,8 +89,10 @@ public class Main {
                     System.out.println("Pilihan tidak tersedia.");
             }
 
-        } while (pilihan != 5);
+        } while (!pilihanMenuKeluar(pilihan = 0));
+    }
 
-        input.close();
+    private static boolean pilihanMenuKeluar(int pilihan) {
+        return pilihan == 6;
     }
 }
