@@ -1,3 +1,4 @@
+
 import rumahsakit.model.Pasien;
 import rumahsakit.data.DataPasien;
 import rumahsakit.service.PasienService;
@@ -24,7 +25,6 @@ public class Main {
             System.out.println("========================================");
             System.out.println("    SISTEM PENGELOLAAN DATA RUMAH SAKIT");
             System.out.println("========================================");
-            System.out.println("");
             System.out.println("1. Tambah Data Pasien");
             System.out.println("2. Tampilkan Data Pasien");
             System.out.println("3. Sorting Data Pasien");
@@ -33,7 +33,6 @@ public class Main {
             System.out.println("6. Pengelolaan Kamar (Greedy)");
             System.out.println("7. Huffman Coding");
             System.out.println("8. Keluar");
-            System.out.println("");
             System.out.println("========================================");
             System.out.print("Pilih Menu: ");
 
@@ -43,6 +42,7 @@ public class Main {
                 case "1":
                     System.out.print("ID Pasien: ");
                     String id = input.nextLine().trim();
+
                     if (id.isEmpty() || SearchService.linearSearch(dataPasien, id) != null) {
                         System.out.println("ID kosong atau sudah dipakai.");
                         break;
@@ -62,7 +62,7 @@ public class Main {
                     System.out.print("Ruang: ");
                     String ruang = input.nextLine();
 
-                    double biaya = bacaAngka(input, "Biaya: ");
+                    double biaya = bacaBiaya(input);
 
                     Pasien pasien = new Pasien(
                             id, nama, umur, jk, penyakit, ruang, biaya
@@ -105,14 +105,37 @@ public class Main {
         }
     }
 
+    // Input angka bulat untuk umur
     private static double bacaAngka(Scanner input, String label) {
         while (true) {
             System.out.print(label);
             String teks = input.nextLine().trim();
+
             if (teks.matches("\\d{1,9}")) {
                 return Double.parseDouble(teks);
             }
-            System.out.println("Masukkan angka bulat, tanpa titik atau huruf.");
+
+            System.out.println("Masukkan angka bulat yang benar.");
+        }
+    }
+
+    // Input biaya yang menerima angka desimal
+    private static double bacaBiaya(Scanner input) {
+        while (true) {
+            System.out.print("Biaya: ");
+            String teks = input.nextLine().trim();
+
+            try {
+                double biaya = Double.parseDouble(teks);
+
+                if (Double.isFinite(biaya) && biaya >= 0) {
+                    return biaya;
+                }
+
+                System.out.println("Biaya tidak boleh negatif.");
+            } catch (NumberFormatException e) {
+                System.out.println("Masukkan biaya berupa angka, contoh: 500000.50");
+            }
         }
     }
 
@@ -152,6 +175,7 @@ public class Main {
             case "1" -> {
                 System.out.print("ID pasien: ");
                 Pasien p = SearchService.linearSearch(data, input.nextLine().trim());
+
                 if (p == null) {
                     System.out.println("Pasien tidak ditemukan.");
                 } else {
@@ -160,10 +184,14 @@ public class Main {
             }
             case "2" -> {
                 StringBuilder teks = new StringBuilder();
+
                 for (Pasien p : data) {
-                    if (teks.length() > 0) teks.append(",");
+                    if (teks.length() > 0) {
+                        teks.append(",");
+                    }
                     teks.append(p.getPenyakit());
                 }
+
                 HuffmanCoding.proses(teks.toString());
             }
             case "3" -> {
