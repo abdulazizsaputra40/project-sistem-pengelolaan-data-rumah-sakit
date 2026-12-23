@@ -1,4 +1,3 @@
-
 import rumahsakit.model.Pasien;
 import rumahsakit.data.DataPasien;
 import rumahsakit.service.PasienService;
@@ -6,6 +5,7 @@ import rumahsakit.service.SortingService;
 import rumahsakit.service.PengelolaanKamar;
 import rumahsakit.algoritma.SearchService;
 import rumahsakit.algoritma.BSTPasien;
+import rumahsakit.algoritma.HuffmanCoding;
 
 import java.util.Scanner;
 import java.util.ArrayList;
@@ -20,30 +20,38 @@ public class Main {
         PengelolaanKamar pengelolaanKamar = new PengelolaanKamar();
 
         while (true) {
-            System.out.println("\n===== SISTEM PENGELOLAAN DATA RUMAH SAKIT =====");
-            System.out.println("1. Tambah Pasien");
-            System.out.println("2. Tampilkan Pasien");
-            System.out.println("3. Sorting Nama (Insertion Sort)");
-            System.out.println("4. Sorting Umur (Merge Sort)");
-            System.out.println("5. Pengelolaan Kamar (Greedy)");
-            System.out.println("6. Searching");
-            System.out.println("7. Binary Search Tree (BST)");
-            System.out.println("8. Huffman Coding ");
-            System.out.println("9. Keluar");
-            System.out.print("Pilih menu: ");
+            System.out.println();
+            System.out.println("========================================");
+            System.out.println("    SISTEM PENGELOLAAN DATA RUMAH SAKIT");
+            System.out.println("========================================");
+            System.out.println("");
+            System.out.println("1. Tambah Data Pasien");
+            System.out.println("2. Tampilkan Data Pasien");
+            System.out.println("3. Sorting Data Pasien");
+            System.out.println("4. Searching Data Pasien");
+            System.out.println("5. Binary Search Tree (BST)");
+            System.out.println("6. Pengelolaan Kamar (Greedy)");
+            System.out.println("7. Huffman Coding");
+            System.out.println("8. Keluar");
+            System.out.println("");
+            System.out.println("========================================");
+            System.out.print("Pilih Menu: ");
 
             String pilihan = input.nextLine().trim();
 
             switch (pilihan) {
                 case "1":
                     System.out.print("ID Pasien: ");
-                    String id = input.nextLine();
+                    String id = input.nextLine().trim();
+                    if (id.isEmpty() || SearchService.linearSearch(dataPasien, id) != null) {
+                        System.out.println("ID kosong atau sudah dipakai.");
+                        break;
+                    }
 
                     System.out.print("Nama: ");
                     String nama = input.nextLine();
 
-                    System.out.print("Umur: ");
-                    int umur = Integer.parseInt(input.nextLine());
+                    int umur = (int) bacaAngka(input, "Umur: ");
 
                     System.out.print("Jenis Kelamin (L/P): ");
                     String jk = input.nextLine();
@@ -54,8 +62,7 @@ public class Main {
                     System.out.print("Ruang: ");
                     String ruang = input.nextLine();
 
-                    System.out.print("Biaya: ");
-                    double biaya = Double.parseDouble(input.nextLine());
+                    double biaya = bacaAngka(input, "Biaya: ");
 
                     Pasien pasien = new Pasien(
                             id, nama, umur, jk, penyakit, ruang, biaya
@@ -69,40 +76,101 @@ public class Main {
                     break;
 
                 case "3":
-                    SortingService.insertionSort(dataPasien);
-                    System.out.println("Data diurutkan berdasarkan nama.");
-                    pasienService.tampilkanPasien();
+                    menuSorting(input, dataPasien, pasienService);
                     break;
 
                 case "4":
-                    SortingService.mergeSort(dataPasien);
-                    System.out.println("Data diurutkan berdasarkan umur.");
-                    pasienService.tampilkanPasien();
-                    break;
-
-                case "5":
-                    pengelolaanKamar.menu(input);
-                    break;
-
-                case "6":
                     menuSearching(input, dataPasien);
                     break;
 
-                case "7":
+                case "5":
                     menuBST(input, dataPasien);
                     break;
 
-                case "8":
-                    System.out.println("Fitur Huffman Coding akan diintegrasikan oleh Tyas.");
+                case "6":
+                    pengelolaanKamar.menu(input, dataPasien);
                     break;
 
-                case "9":
+                case "7":
+                    menuHuffman(input, dataPasien);
+                    break;
+
+                case "8":
                     System.out.println("Program selesai. Terima kasih.");
                     return;
 
                 default:
                     System.out.println("Pilihan tidak tersedia.");
             }
+        }
+    }
+
+    private static double bacaAngka(Scanner input, String label) {
+        while (true) {
+            System.out.print(label);
+            String teks = input.nextLine().trim();
+            if (teks.matches("\\d{1,9}")) {
+                return Double.parseDouble(teks);
+            }
+            System.out.println("Masukkan angka bulat, tanpa titik atau huruf.");
+        }
+    }
+
+    private static void menuSorting(
+            Scanner input, ArrayList<Pasien> data, PasienService service) {
+
+        System.out.println("\n=== MENU SORTING ===");
+        System.out.println("1. Berdasarkan Nama (Insertion Sort)");
+        System.out.println("2. Berdasarkan Umur (Merge Sort)");
+        System.out.print("Pilih: ");
+
+        switch (input.nextLine().trim()) {
+            case "1" -> {
+                SortingService.insertionSort(data);
+                System.out.println("Data diurutkan berdasarkan nama.");
+                service.tampilkanPasien();
+            }
+            case "2" -> {
+                SortingService.mergeSort(data);
+                System.out.println("Data diurutkan berdasarkan umur.");
+                service.tampilkanPasien();
+            }
+            default -> System.out.println("Pilihan tidak tersedia.");
+        }
+    }
+
+    private static void menuHuffman(
+            Scanner input, ArrayList<Pasien> data) {
+
+        System.out.println("\n=== MENU HUFFMAN CODING ===");
+        System.out.println("1. Encode data satu pasien");
+        System.out.println("2. Encode daftar penyakit seluruh pasien");
+        System.out.println("3. Encode teks sendiri");
+        System.out.print("Pilih: ");
+
+        switch (input.nextLine().trim()) {
+            case "1" -> {
+                System.out.print("ID pasien: ");
+                Pasien p = SearchService.linearSearch(data, input.nextLine().trim());
+                if (p == null) {
+                    System.out.println("Pasien tidak ditemukan.");
+                } else {
+                    HuffmanCoding.proses(p.getNama() + " - " + p.getPenyakit());
+                }
+            }
+            case "2" -> {
+                StringBuilder teks = new StringBuilder();
+                for (Pasien p : data) {
+                    if (teks.length() > 0) teks.append(",");
+                    teks.append(p.getPenyakit());
+                }
+                HuffmanCoding.proses(teks.toString());
+            }
+            case "3" -> {
+                System.out.print("Masukkan teks: ");
+                HuffmanCoding.proses(input.nextLine());
+            }
+            default -> System.out.println("Pilihan tidak tersedia.");
         }
     }
 

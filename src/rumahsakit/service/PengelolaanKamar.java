@@ -1,6 +1,8 @@
 package rumahsakit.service;
 
+import rumahsakit.algoritma.SearchService;
 import rumahsakit.model.Kamar;
+import rumahsakit.model.Pasien;
 import rumahsakit.model.PasienRawat;
 import java.util.*;
 
@@ -93,7 +95,7 @@ public class PengelolaanKamar {
         }
     }
 
-    public void menu(Scanner in) {
+    public void menu(Scanner in, ArrayList<Pasien> data) {
         while (true) {
             System.out.println("\n=== PENGELOLAAN KAMAR (GREEDY) ===");
             System.out.println("1. Data & ketersediaan kamar\n2. Daftarkan pasien ke antrean");
@@ -104,14 +106,17 @@ public class PengelolaanKamar {
                 case "1" -> tampilkanKamar();
                 case "2" -> {
                     System.out.print("ID pasien: ");
-                    String id = in.nextLine().trim();
-                    System.out.print("Nama: ");
-                    String nama = in.nextLine().trim();
+                    Pasien ditemukan = SearchService.linearSearch(data, in.nextLine().trim());
+                    if (ditemukan == null) {
+                        System.out.println("ID tidak ada di data pasien.");
+                        break;
+                    }
+                    System.out.println("Nama: " + ditemukan.getNama());
                     System.out.print("Prioritas (1=Darurat, 2=Berat, 3=Sedang, 4=Ringan): ");
                     String pr = in.nextLine().trim();
-                    boolean ok = !id.isEmpty() && !nama.isEmpty() && pr.matches("[1-4]")
-                            && daftarkan(id, nama, Integer.parseInt(pr));
-                    System.out.println(ok ? "Masuk antrean." : "Gagal: data tidak valid atau ID sudah ada.");
+                    boolean ok = pr.matches("[1-4]")
+                            && daftarkan(ditemukan.getId(), ditemukan.getNama(), Integer.parseInt(pr));
+                    System.out.println(ok ? "Masuk antrean." : "Gagal: prioritas tidak valid atau sudah terdaftar.");
                 }
                 case "3" -> tempatkanSemua();
                 case "4" -> tampilkanPasien();
@@ -124,10 +129,4 @@ public class PengelolaanKamar {
             }
         }
     }
-
-    // Untuk tes bagianmu sendiri sebelum digabung
-    public static void main(String[] args) {
-        new PengelolaanKamar().menu(new Scanner(System.in));
-    }
 }
-
